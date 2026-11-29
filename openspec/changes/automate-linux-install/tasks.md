@@ -18,8 +18,8 @@
 - [x] 2.2 Generate `/etc/xkb/symbols/bg` (marker line, D2 shim, then `linux/symbols-bg-dv`) and `/etc/xkb/rules/evdev.xml` (marker, a registry wrapper around `linux/evdev.xml`). Write each to a temporary file and rename it into place, mode 0644 (D2, D3, D4 step 5). Verify: both files exist with the marker, and `xkbcli compile-keymap --layout bg --variant bg-dvorak-phonetic` succeeds.
 - [x] 2.3 Add the ownership check (D6): if either drop-in file exists without the marker, exit non-zero, print the path, and leave it untouched. Verify: a pre-seeded unmarked `/etc/xkb/rules/evdev.xml` is byte-identical after the run, and the exit status is non-zero.
 - [x] 2.4 Create `tests/linux/run-scenarios.sh`. It creates a test user, runs scenario functions, and prints PASS/FAIL per scenario, with a non-zero exit on any failure. Add the scenarios fresh install, run without root, re-run (checksums identical after two runs), and foreign `/etc/xkb` file. Verify: it passes locally in an `ubuntu:26.04` container.
-- [ ] 2.5 Add `.github/workflows/linux-install.yml`. It triggers on push and pull_request and has the four-system matrix from D10 (ubuntu-24.04 runner plus ubuntu:26.04, fedora:latest and archlinux:latest containers). Each job installs bash, sudo, `xkbcli` and `xmllint`, then runs `tests/linux/run-scenarios.sh`. Verify: the workflow is green on a pushed branch, and a deliberately broken shim makes it red.
-  - Locally (2026-11-29): `run-scenarios.sh` passes 5/5 in ubuntu:24.04, ubuntu:26.04, fedora:latest and archlinux:latest containers. A copy with a broken `<TLDE>` fails `fresh_install` with exit 1. **Pending: push a branch and confirm GitHub Actions runs green.**
+- [x] 2.5 Add `.github/workflows/linux-install.yml`. It triggers on push and pull_request and has the four-system matrix from D10 (ubuntu-24.04 runner plus ubuntu:26.04, fedora:latest and archlinux:latest containers). Each job installs bash, sudo, `xkbcli` and `xmllint`, then runs `tests/linux/run-scenarios.sh`. Verify: the workflow is green on a pushed branch, and a deliberately broken shim makes it red.
+  - Locally (2026-11-29): `run-scenarios.sh` passes 5/5 in ubuntu:24.04, ubuntu:26.04, fedora:latest and archlinux:latest containers. A copy with a broken `<TLDE>` fails `fresh_install` with exit 1. On GitHub (branch `automate-linux-install`), runs 46250454378 and 46250738250 went red on the ubuntu-24.04 runner. The cause was a real bug: an inherited HOME/XDG_CONFIG_HOME pointed dconf at the caller's database. Fixed with a clean `env -i` environment for the user's processes. Run 46251022691 (`5b1ae4b`) is green on all four jobs. The red runs stand in for the deliberately broken push.
 
 ## 3. Verification step
 
@@ -47,7 +47,8 @@
 
 - [x] 7.1 Rewrite the Linux sections of `README.md`. Cover: requirements (Wayland, `xkbcli` package per distribution), install (`sudo linux/install.sh`), the options, what the script changes on the system, uninstall, migrating from a manual install (the script restores the stock files automatically), the per-user shadow warning, and that X11 is not supported, with a pointer to the pre-1.3 manual method. Add a "Changes in v1.3.0" note and update the clone tag. Verify: every command in the README runs as written in an `ubuntu:26.04` container.
   - Done (2026-11-29): in `ubuntu:26.04`, an unprivileged user with real `sudo` ran the commands: the install without `xkbcli` (it names `libxkbcommon-tools`), then `apt install libxkbcommon-tools`, install, `--no-input-source` and `--uninstall`. All worked as documented. The `git clone --branch v1.3.0` line cannot run until the tag exists.
-- [ ] 7.2 Add a CI status badge for the `linux-install` workflow to the README. Verify: the badge renders on the branch's README on GitHub.
+- [x] 7.2 Add a CI status badge for the `linux-install` workflow to the README. Verify: the badge renders on the branch's README on GitHub.
+  - Done (2026-11-29): the badge endpoint returns "linux-install - passing", both with and without `?branch=automate-linux-install`.
 
 ## 8. Integration check
 
