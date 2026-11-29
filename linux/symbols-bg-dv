@@ -3,7 +3,7 @@ xkb_symbols "bg-dvorak-phonetic" {
  
      name[Group1]= "Bulgarian (Dvorak phonetic)";
  
-     key <TLDE> { [       grave, asciitilde, dead_grave, dead_tilde      ] };
+     key <TLDE> { [       Cyrillic_softsign, Cyrillic_SOFTSIGN, grave, asciitilde      ] };
  
      key <AE01> { [      1,  exclam      ]   };
      key <AE02> { [      2,  at      ]   };
