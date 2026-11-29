@@ -107,7 +107,7 @@
             <key code="47" action="a2"/>
             <key code="48" output="&#x0009;"/>
             <key code="49" action="a0"/>
-            <key code="50" output="ч"/>
+            <key code="50" output="ь"/>
             <key code="51" output="&#x0008;"/>
             <key code="52" output="&#x0003;"/>
             <key code="53" output="&#x001B;"/>
@@ -218,7 +218,7 @@
             <key code="47" action="a6"/>
             <key code="48" output="&#x0009;"/>
             <key code="49" action="a0"/>
-            <key code="50" output="Ч"/>
+            <key code="50" output="Ь"/>
             <key code="51" output="&#x0008;"/>
             <key code="52" output="&#x0003;"/>
             <key code="53" output="&#x001B;"/>
@@ -329,7 +329,7 @@
             <key code="47" action="a2"/>
             <key code="48" output="&#x0009;"/>
             <key code="49" action="a0"/>
-            <key code="50" output="Ч"/>
+            <key code="50" output="Ь"/>
             <key code="51" output="&#x0008;"/>
             <key code="52" output="&#x0003;"/>
             <key code="53" output="&#x001B;"/>
@@ -440,7 +440,7 @@
             <key code="47" action="a2"/>
             <key code="48" output="&#x0009;"/>
             <key code="49" output=" "/>
-            <key code="50" action="a13"/>
+            <key code="50" output="`"/>
             <key code="51" output="&#x0008;"/>
             <key code="52" output="&#x0003;"/>
             <key code="53" output="&#x001B;"/>
@@ -551,7 +551,7 @@
             <key code="47" action="a6"/>
             <key code="48" output="&#x0009;"/>
             <key code="49" output=" "/>
-            <key code="50" action="a22"/>
+            <key code="50" output="~"/>
             <key code="51" output="&#x0008;"/>
             <key code="52" output="&#x0003;"/>
             <key code="53" output="&#x001B;"/>
@@ -662,7 +662,7 @@
             <key code="47" action="a2"/>
             <key code="48" output="&#x0009;"/>
             <key code="49" output=" "/>
-            <key code="50" output="ч"/>
+            <key code="50" output="ь"/>
             <key code="51" output="&#x0008;"/>
             <key code="52" output="&#x0003;"/>
             <key code="53" output="&#x001B;"/>
@@ -1062,7 +1062,6 @@
             <key code="3" output="м"/>
             <key code="4" action="a36"/>
             <key code="5" action="a40"/>
-            <key code="6" output="ь"/>
             <key code="7" action="a41"/>
             <key code="8" output="В"/>
             <key code="9" output="„"/>
