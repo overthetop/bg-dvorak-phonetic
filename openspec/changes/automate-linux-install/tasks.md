@@ -52,7 +52,8 @@
 
 ## 8. Integration check
 
-- [ ] 8.1 Manual test on a GNOME Wayland machine (this repo's reference machine is Ubuntu 26.04). Run `sudo linux/install.sh`, log out and in, and confirm "Bulgarian (Dvorak phonetic)" shows in Settings and in the input-source switcher. Type `ь`/`Ь` on the grave key and a few letters. Switch to `bg+phonetic` and confirm it is unchanged. Then run `--uninstall`, log out and in, and confirm the layout is gone. Record the results in this task.
+- [x] 8.1 Manual test on a GNOME Wayland machine (this repo's reference machine is Ubuntu 26.04). Run `sudo linux/install.sh`, log out and in, and confirm "Bulgarian (Dvorak phonetic)" shows in Settings and in the input-source switcher. Type `ь`/`Ь` on the grave key and a few letters. Switch to `bg+phonetic` and confirm it is unchanged. Then run `--uninstall`, log out and in, and confirm the layout is gone. Record the results in this task.
+  - Done (2026-11-29, reported by the maintainer): all checks passed on Ubuntu 26.04 / GNOME 50 Wayland: install, the layout in Settings and the switcher, `ь`/`Ь` on the grave key, `bg+phonetic` unchanged, and uninstall.
 
 ## Workflow follow-up
 
