@@ -42,8 +42,7 @@ session_pid=""
 # A session bus for the test user at the path a real login would use.
 start_session() {
 	mkdir -p "$TEST_RUNTIME" && chown "$TEST_USER:" "$TEST_RUNTIME" && chmod 700 "$TEST_RUNTIME"
-	session_pid="$(runuser -u "$TEST_USER" -- env XDG_RUNTIME_DIR="$TEST_RUNTIME" \
-		dbus-daemon --session --address="unix:path=$TEST_RUNTIME/bus" --fork --print-pid)" ||
+	session_pid="$(user_env dbus-daemon --session --address="unix:path=$TEST_RUNTIME/bus" --fork --print-pid)" ||
 		fail "could not start a session bus for $TEST_USER"
 }
 
@@ -54,10 +53,16 @@ stop_session() {
 	rm -rf "$TEST_RUNTIME"
 }
 
-user_gsettings() {
-	runuser -u "$TEST_USER" -- env HOME="$TEST_HOME" DBUS_SESSION_BUS_ADDRESS="unix:path=$TEST_RUNTIME/bus" \
-		XDG_RUNTIME_DIR="$TEST_RUNTIME" gsettings "$@"
+# Run a command as the test user with a clean, login-like environment. The
+# caller's HOME / XDG_CONFIG_HOME must not leak in (on GitHub's runners sudo
+# keeps them), or dconf would use the wrong settings database.
+user_env() {
+	runuser -u "$TEST_USER" -- env -i HOME="$TEST_HOME" USER="$TEST_USER" LOGNAME="$TEST_USER" \
+		PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
+		XDG_RUNTIME_DIR="$TEST_RUNTIME" DBUS_SESSION_BUS_ADDRESS="unix:path=$TEST_RUNTIME/bus" "$@"
 }
+
+user_gsettings() { user_env gsettings "$@"; }
 input_sources() { user_gsettings get org.gnome.desktop.input-sources sources; }
 
 reset_state() {

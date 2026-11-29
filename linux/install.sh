@@ -378,9 +378,12 @@ readonly GNOME_SCHEMA="org.gnome.desktop.input-sources"
 user_gsettings() {
 	local uid
 	uid="$(id -u "$target_user")"
-	# runuser keeps the caller's environment: set HOME, or dconf would write
-	# to the caller's settings database instead of the user's.
-	runuser -u "$target_user" -- env HOME="$(user_home)" \
+	# Start from an empty environment: runuser keeps the caller's, and an
+	# inherited HOME or XDG_CONFIG_HOME would point dconf at someone else's
+	# settings database.
+	runuser -u "$target_user" -- env -i \
+		HOME="$(user_home)" USER="$target_user" LOGNAME="$target_user" \
+		PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin" \
 		DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" \
 		XDG_RUNTIME_DIR="/run/user/$uid" \
 		gsettings "$@"
