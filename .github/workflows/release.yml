@@ -1,0 +1,80 @@
+name: release
+
+# Creates a GitHub release for a tag that is already pushed. The release
+# notes come from the "# Changes in <tag>" section of README.md at that tag,
+# followed by install instructions and a link to the full changelog.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to release (for example v1.3.0)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check the tag
+        run: |
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Tag must look like v1.2.3, got '$TAG'"
+            exit 1
+          fi
+          if ! git rev-parse --verify --quiet "refs/tags/$TAG^{commit}" >/dev/null; then
+            echo "::error::Tag $TAG does not exist"
+            exit 1
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::error::A release for $TAG already exists"
+            exit 1
+          fi
+
+      - name: Write release notes
+        run: |
+          repo_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+
+          # Section of the README for this tag, without its heading. Links to
+          # README anchors are pointed at the README of the tag.
+          git show "$TAG:README.md" | awk -v h="# Changes in $TAG" '
+            $0 == h { found = 1; next }
+            found && /^# / { exit }
+            found { print }
+          ' | sed -e '/./,$!d' -e "s|](#|]($repo_url/tree/$TAG#|g" > changes.md
+          if ! grep -q '[^[:space:]]' changes.md; then
+            echo "::error::README.md at $TAG has no '# Changes in $TAG' section"
+            exit 1
+          fi
+
+          prev=$(git describe --tags --abbrev=0 --match 'v[0-9]*' "$TAG^" 2>/dev/null || true)
+
+          {
+            cat changes.md
+            echo
+            echo "To install this release, download the source archive below or clone the release tag:"
+            echo
+            echo '```sh'
+            echo "git clone --depth 1 --branch $TAG $repo_url.git"
+            echo '```'
+            echo
+            echo "Then follow the platform-specific instructions in the README."
+            if [ -n "$prev" ]; then
+              echo
+              echo "**Full changelog:** $repo_url/compare/$prev...$TAG"
+            fi
+          } > notes.md
+          cat notes.md
+
+      - name: Create the release
+        run: gh release create "$TAG" --verify-tag --title "$TAG" --notes-file notes.md
