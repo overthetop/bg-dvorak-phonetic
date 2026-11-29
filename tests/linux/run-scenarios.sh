@@ -55,7 +55,7 @@ stop_session() {
 }
 
 user_gsettings() {
-	runuser -u "$TEST_USER" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=$TEST_RUNTIME/bus" \
+	runuser -u "$TEST_USER" -- env HOME="$TEST_HOME" DBUS_SESSION_BUS_ADDRESS="unix:path=$TEST_RUNTIME/bus" \
 		XDG_RUNTIME_DIR="$TEST_RUNTIME" gsettings "$@"
 }
 input_sources() { user_gsettings get org.gnome.desktop.input-sources sources; }
@@ -112,8 +112,13 @@ scenario_fresh_install() {
 }
 
 scenario_requires_root() {
-	runuser -u "$TEST_USER" -- "$INSTALL" >"$OUT" 2>&1
+	# Run a world-readable copy: the checkout may live in a directory the
+	# test user cannot enter (as on GitHub's runners).
+	local copy
+	copy="$(mktemp -d /tmp/bgdvp-nonroot.XXXXXX)" && chmod 755 "$copy" && cp -a "$REPO/linux" "$copy/" && chmod -R a+rX "$copy"
+	runuser -u "$TEST_USER" -- env HOME="$TEST_HOME" "$copy/linux/install.sh" >"$OUT" 2>&1
 	local st=$?
+	rm -rf "$copy"
 	[[ $st -ne 0 ]] || fail "exit status 0 without root" || return 1
 	grep -q sudo "$OUT" || fail "message does not mention sudo" || return 1
 	[[ ! -e /etc/xkb ]] || fail "/etc/xkb was created"
