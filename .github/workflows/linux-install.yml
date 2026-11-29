@@ -1,0 +1,39 @@
+name: linux-install
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  # Directly on the runner: Ubuntu 24.04 ships libxkbcommon 1.6, the oldest
+  # release the install is tested against.
+  runner:
+    name: ubuntu-24.04 (runner)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install test dependencies
+        run: sudo tests/linux/install-deps.sh
+      - name: Run install scenarios
+        run: sudo tests/linux/run-scenarios.sh
+
+  containers:
+    name: ${{ matrix.image }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image:
+          - ubuntu:26.04
+          - fedora:latest
+          - archlinux:latest
+    container: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install test dependencies
+        run: tests/linux/install-deps.sh
+      - name: Run install scenarios
+        run: tests/linux/run-scenarios.sh
